@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v4.2 JSON Schema — 다국어 필드 분기 시각화 (B1 · A2 Review + B1 Preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;500&family=Noto+Sans+KR:wght@400;500;600;700&family=Charis+SIL:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --surface-soft: #F5F3EE;
+  --border: #E8E4DC;
+  --text-primary: #1A1A1A;
+  --text-secondary: #5C5C5C;
+  --text-muted: #6B6B6B;
+  --navy: #1E3A5F;
+  --navy-soft: #EAF0F7;
+  --navy-line: #C8D6E5;
+  --green: #2D5F3F;
+  --green-soft: #E8F0EA;
+  --green-line: #BFD3C5;
+  --amber: #C68E17;
+  --amber-soft: #FFF7E6;
+  --amber-line: #F5D58E;
+  --magenta: #A0286E;
+  --magenta-soft: #FCE7F3;
+  --magenta-line: #F0B6D6;
+  --ipa-color: #5C5C5C;
+  --font-headline-en: 'Source Serif 4', 'Iowan Old Style', 'Georgia', serif;
+  --font-headline-ko: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif;
+  --font-body-en: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body-ko: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif;
+  --font-ipa: 'Charis SIL', 'Noto Sans', 'Lucida Sans Unicode', 'Arial Unicode MS', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --r-sm: 6px; --r-md: 10px; --r-pill: 999px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .card-track { scroll-behavior: auto !important; }
+  .lcard { transform: scale(1) !important; opacity: 1 !important; }
+}
+
+body {
+  background: var(--bg); color: var(--text-primary);
+  font-family: var(--font-body-ko), var(--font-body-en);
+  font-size: 17px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.005em;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 24px 16px 40px;
+}
+
+/* ---- Page header ---- */
+.page-header {
+  width: 100%; max-width: 980px;
+  margin-bottom: 16px;
+}
+.page-title {
+  font-family: var(--font-headline-en), var(--font-headline-ko);
+  font-size: 24px; font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  letter-spacing: -0.01em;
+}
+
+/* ---- Legend ---- */
+.legend {
+  width: 100%; max-width: 980px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.legend-title {
+  font-family: var(--font-body-en);
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.legend-row {
+  display: flex; align-items: flex-start;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.legend-chip {
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--r-sm);
+  flex-shrink: 0;
+  letter-spacing: 0;
+  min-width: 110px;
+  text-align: center;
+}
+.legend-chip.en { background: var(--navy-soft); color: var(--navy); border: 1px solid var(--navy-line); }
+.legend-chip.l1 { background: var(--magenta-soft); color: var(--magenta); border: 1px solid var(--magenta-line); }
+.legend-chip.i18n { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-line); }
+.legend-desc { color: var(--text-secondary); padding-top: 2px; }
+.legend-desc b { color: var(--text-primary); font-weight: 600; }
+
+/* ---- Layout ---- */
+.main-grid {
+  width: 100%; max-width: 980px;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .schema-panel { order: 2; }
+}
+
+/* ---- Carousel container ---- */
+.carousel-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 0 18px;
+  position: relative;
+  overflow: hidden;
+}
+.dots-wrap {
+  display: flex; justify-content: center; gap: 5px;
+  padding: 0 0 12px;
+  flex-shrink: 0;
+}
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 200ms ease, width 200ms ease;
+  border: 0; padding: 0; cursor: pointer; appearance: none;
+  position: relative;
+}
+.dot::before {
+  content: ''; position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px; height: 24px;
+}
+.dot:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+.dot.active { background: var(--navy); width: 18px; border-radius: 3px; }
+
+.nav-btn {
+  position: absolute;
+  top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  display: none;
+  align-items: center; justify-content: center;
+  font-family: var(--font-body-en);
+  font-size: 18px;
+  color: var(--navy);
+  z-index: 5;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  transition: background 150ms, transform 150ms, box-shadow 150ms;
+}
+.nav-btn:hover { background: var(--navy-soft); box-shadow: 0 2px 8px rgba(30,58,95,0.12); }
+.nav-btn:active { transform: translateY(-50%) scale(0.94); }
+.nav-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; box-shadow: none; }
+.nav-btn.prev { left: 8px; }
+.nav-btn.next { right: 8px; }
+@media (min-width: 600px) { .nav-btn { display: flex; } }
+
+.stage {
+  width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.card-track {
+  display: flex; width: 100%; height: 540px;
+  overflow-x: scroll; overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 0 calc((100% - 358px) / 2);
+  scroll-padding: 0 calc((100% - 358px) / 2);
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+}
+.card-track::-webkit-scrollbar { display: none; }
+
+/* ---- Card base ---- */
+.lcard {
+  width: 358px; height: 520px;
+  flex-shrink: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 22px 22px 20px;
+  position: relative;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  font-family: var(--font-body-ko), var(--font-body-en);
+  margin-right: 12px;
+  transition: transform 240ms ease, opacity 240ms ease;
+  transform: scale(0.94);
+  opacity: 0.55;
+}
+.lcard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--accent, var(--navy));
+}
+.lcard.active { transform: scale(1); opacity: 1; }
+.lcard:last-child { margin-right: 0; }
+.lcard.green-accent { --accent: var(--green); }
+.lcard.navy-accent { --accent: var(--navy); }
+
+/* ---- Highlight CSS (3 colors) ---- */
+.hl-en   { background: var(--navy-soft);     color: var(--navy);    padding: 1px 5px; border-radius: 3px; }
+.hl-l1   { background: var(--magenta-soft);  color: var(--magenta); padding: 1px 5px; border-radius: 3px; }
+.hl-i18n { background: var(--green-soft);    color: var(--green);   padding: 1px 5px; border-radius: 3px; }
+.dlg-en b, .hl-en b { font-weight: 700; color: var(--navy); }
+
+/* ---- Header (top row) ---- */
+.lcard-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+.lcard-pill {
+  font-family: var(--font-body-en);
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 4px 10px; border-radius: var(--r-pill);
+  background: var(--navy-soft); color: var(--navy);
+  border: 1px solid var(--navy-line);
+}
+.lcard.green-accent .lcard-pill {
+  background: var(--green-soft); color: var(--green);
+  border-color: var(--green-line);
+}
+.lcard-num {
+  font-family: var(--font-body-en);
+  font-size: 12px; font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+/* ---- Title block ---- */
+.lcard-title-en {
+  font-family: var(--font-headline-en);
+  font-size: 21px; font-weight: 600;
+  line-height: 1.22;
+  margin-bottom: 2px;
+  flex-shrink: 0;
+}
+.lcard-title-ko {
+  font-family: var(--font-headline-ko);
+  font-size: 13px; font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+.lcard:not([data-section-type="intro"]):not([data-section-type="wrap_up"]) .lcard-title-en {
+  font-size: 17px;
+  margin-bottom: 1px;
+}
+.lcard:not([data-section-type="intro"]):not([data-section-type="wrap_up"]) .lcard-title-ko {
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+/* ---- Body shell ---- */
+.lcard-body, .lcard-student {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex; flex-direction: column;
+  overflow-y: scroll !important;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.lcard-body::-webkit-scrollbar, .lcard-student::-webkit-scrollbar { display: none; }
+.lcard-body > *, .lcard-student > * { min-height: 0; flex-shrink: 0; }
+
+/* v42 scrollbar */
+.lcard.has-scroll .v42-scrollbar {
+  position: absolute;
+  right: 4px; top: 12px; bottom: 12px;
+  width: 8px;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 4px;
+  z-index: 10;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.lcard:not(.has-scroll) .v42-scrollbar { display: none; }
+.lcard .v42-scrollbar-thumb {
+  position: absolute;
+  left: 0; right: 0;
+  background: rgba(30, 58, 95, 0.5);
+  border-radius: 4px;
+  cursor: grab;
+  min-height: 30px;
+}
+.lcard .v42-scrollbar-thumb:active { cursor: grabbing; background: rgba(30, 58, 95, 0.7); }
+
+/* ==========================================================
+   #1 INTRO
+   ========================================================== */
+.intro-body { display: flex; flex-direction: column; gap: 10px; }
+.intro-text {
+  font-family: var(--font-body-en);
+  font-size: 12.5px; line-height: 1.5;
+  color: var(--text-primary);
+}
+.intro-text-ko {
+  font-size: 11.5px; color: var(--text-secondary);
+  line-height: 1.45;
+}
+.intro-obj-label {
+  font-family: var(--font-body-en);
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--green); margin-top: 2px;
+}
+.intro-goals { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px; }
+.intro-goals li {
+  font-size: 12.5px; line-height: 1.4;
+  padding-left: 16px; position: relative;
+  color: var(--text-primary);
+}
+.intro-goals li::before {
+  content: ''; position: absolute; left: 0; top: 7px;
+  width: 6px; height: 6px; background: var(--green); border-radius: 50%;
+}
+.intro-goal-ko {
+  font-size: 11px; color: var(--text-muted);
+  line-height: 1.35;
+  margin-top: 2px;
+}
+.intro-keyq {
+  margin-top: 4px;
+  padding: 9px 11px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+.intro-keyq-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--navy); margin-bottom: 3px;
+}
+.intro-keyq-text {
+  font-family: var(--font-body-en);
+  font-size: 12.5px; line-height: 1.4;
+  color: var(--text-primary);
+  font-style: italic;
+}
+.intro-keyq-ko { font-size: 11px; color: var(--text-secondary); margin-top: 3px; line-height: 1.35; }
+
+/* ==========================================================
+   #2 WORD LIST
+   ========================================================== */
+.vl-list { display: flex; flex-direction: column; gap: 4px; }
+.vl-row {
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: flex-start; gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+.vl-row:last-child { border-bottom: none; }
+.vl-left { min-width: 0; }
+.vl-word {
+  font-family: var(--font-body-en);
+  font-size: 13px; font-weight: 600;
+  line-height: 1.3;
+}
+.vl-pos {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 4px;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+.vl-ipa {
+  font-family: var(--font-ipa);
+  font-size: 10.5px; color: var(--ipa-color);
+  margin-left: 4px;
+}
+.vl-ex {
+  font-family: var(--font-body-en);
+  font-size: 10.5px;
+  font-style: italic; line-height: 1.3;
+  margin-top: 3px;
+}
+.vl-ko {
+  font-family: var(--font-body-ko);
+  font-size: 11.5px;
+  letter-spacing: -0.02em;
+  text-align: right;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.vl-ex-ko {
+  font-family: var(--font-body-ko);
+  font-size: 10.5px;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+.vl-coll {
+  font-family: var(--font-body-en);
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-style: normal;
+}
+.vl-coll-label {
+  font-size: 8px; font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--amber);
+  margin-right: 4px;
+  text-transform: uppercase;
+}
+/* v4.2 groups[] structure — APPEARANCE / PAIN / INSTRUCTION 같은 그룹 라벨 */
+.vl-group { margin-bottom: 10px; }
+.vl-group:last-child { margin-bottom: 0; }
+.vl-group-label, .ke-group-label {
+  font-family: var(--font-body-en);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--green);
+  text-transform: uppercase;
+  margin: 8px 0 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.vl-group-label::before, .ke-group-label::before {
+  content: ""; display: inline-block;
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+}
+.vl-group-label-ko, .ke-group-label-ko {
+  font-family: var(--font-body-ko);
+  font-size: 10px; font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  margin-left: 4px;
+}
+.ke-group { margin-bottom: 10px; }
+.ke-group:last-child { margin-bottom: 0; }
+
+/* ==========================================================
+   #3 KEY EXPRESSION (Chunks)
+   ========================================================== */
+.instr {
+  font-size: 12px;
+  line-height: 1.4; margin-bottom: 8px;
+  padding: 7px 10px;
+  background: var(--surface-soft);
+  border-radius: var(--r-sm);
+}
+.instr-en { font-family: var(--font-body-en); font-weight: 500; }
+.instr-ko { font-size: 11px; margin-top: 3px; }
+
+.ke-list { display: flex; flex-direction: column; gap: 8px; }
+.ke-item {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ke-item:last-child { border-bottom: none; }
+.ke-chunk-en {
+  font-family: var(--font-body-en);
+  font-size: 12.5px; font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+.ke-chunk-ko {
+  font-size: 10.5px;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+.ke-lines {
+  list-style: none;
+  margin-left: 6px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.ke-line-en {
+  font-family: var(--font-body-en);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.ke-line-ko {
+  font-size: 9.5px;
+  line-height: 1.3;
+  margin-top: 1px;
+}
+
+/* ==========================================================
+   #4 / #5 MODEL DIALOGUE
+   ========================================================== */
+.dlg-scene {
+  font-size: 10.5px;
+  font-style: italic;
+  margin-bottom: 4px;
+  font-family: var(--font-body-en);
+  line-height: 1.35;
+}
+.dlg-scene-ko { font-size: 10px; margin-bottom: 8px; line-height: 1.3; }
+.dlg { display: flex; flex-direction: column; gap: 7px; }
+.dlg-line { display: flex; gap: 7px; align-items: flex-start; }
+.dlg-speaker {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--navy);
+  flex: 0 0 36px; padding-top: 1px;
+  text-transform: uppercase;
+}
+.dlg-line.b .dlg-speaker { color: var(--green); }
+.dlg-bubble { flex: 1; min-width: 0; }
+.dlg-en {
+  font-family: var(--font-body-en);
+  font-size: 11.5px; line-height: 1.4;
+  color: var(--text-primary);
+}
+.dlg-ko {
+  font-size: 10px;
+  margin-top: 3px; letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+/* ==========================================================
+   #6 CONV BUILDER
+   ========================================================== */
+.cb-list { display: flex; flex-direction: column; gap: 6px; }
+.cb-item {
+  padding: 7px 9px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  border-left: 3px solid var(--green);
+}
+.cb-num {
+  display: inline-block;
+  font-family: var(--font-body-en);
+  font-size: 10px; font-weight: 700;
+  color: var(--navy);
+  margin-right: 5px;
+}
+.cb-prompt-en {
+  font-family: var(--font-body-en);
+  font-size: 11.5px; line-height: 1.4;
+  color: var(--text-primary);
+}
+.cb-blank {
+  display: inline-block;
+  position: relative;
+  font-family: var(--font-body-en);
+  font-size: 11.5px; font-weight: 600;
+  background: #fff;
+  border: 1px dashed var(--border);
+  border-bottom: 1.5px solid var(--text-muted);
+  padding: 0 6px; min-width: 70px;
+  min-height: 18px;
+  border-radius: 2px;
+  user-select: none;
+  text-align: center;
+  vertical-align: middle;
+}
+.cb-prompt-ko {
+  font-size: 10px;
+  margin-top: 4px; line-height: 1.3;
+}
+.cb-slots {
+  font-family: var(--font-body-en);
+  font-size: 9.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  letter-spacing: 0.02em;
+}
+.cb-slot-tag {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-right: 3px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+/* ==========================================================
+   #7 ROLEPLAY GUIDED
+   ========================================================== */
+.rp-scenario {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 7px 10px; margin-bottom: 7px;
+}
+.rp-scen-en {
+  font-family: var(--font-body-en);
+  font-size: 11px; line-height: 1.4;
+  color: var(--text-primary);
+}
+.rp-scen-ko {
+  font-size: 10px;
+  margin-top: 3px; line-height: 1.3;
+}
+.rp-roles {
+  display: flex; gap: 5px; margin-bottom: 7px;
+  flex-wrap: wrap;
+}
+.rp-role {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.rp-obj-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 4px;
+  margin-top: 3px;
+}
+.rp-objs {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 5px;
+  margin-bottom: 7px;
+}
+.rp-obj {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 6px;
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+.rp-obj-no {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  color: #fff;
+  background: var(--navy);
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 1px;
+}
+.rp-obj-en {
+  font-family: var(--font-body-en);
+  font-size: 10.5px; font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+.rp-obj-ko {
+  font-size: 9.5px;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+.rp-phrases-label {
+  font-family: var(--font-body-en);
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 3px;
+}
+.rp-phrases {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.rp-phrase {
+  font-family: var(--font-body-en);
+  font-size: 10px;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================
+   #8 ROLEPLAY FREE (Twist Talk)
+   ========================================================== */
+.rf-prompt {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+.rf-prompt-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--navy); margin-bottom: 4px;
+}
+.rf-prompt-en {
+  font-family: var(--font-body-en);
+  font-size: 11.5px; line-height: 1.4;
+  color: var(--text-primary);
+}
+.rf-prompt-ko {
+  font-size: 10.5px;
+  margin-top: 3px; line-height: 1.3;
+}
+.rf-twist {
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-line);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+}
+.rf-twist-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--amber); margin-bottom: 4px;
+}
+.rf-twist-en {
+  font-family: var(--font-body-en);
+  font-size: 11px; line-height: 1.4;
+  color: var(--text-primary);
+}
+.rf-twist-ko {
+  font-size: 10px;
+  margin-top: 3px; line-height: 1.3;
+}
+.rf-note {
+  margin-top: 8px;
+  font-size: 9.5px;
+  color: var(--text-muted);
+  line-height: 1.3;
+  font-style: italic;
+}
+
+/* ==========================================================
+   #9 / #10 DISCUSSION
+   ========================================================== */
+.ds-question {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--navy);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+.ds-q-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--navy); margin-bottom: 4px;
+}
+.ds-q-en {
+  font-family: var(--font-body-en);
+  font-size: 12px; font-weight: 500; line-height: 1.4;
+  color: var(--text-primary);
+}
+.ds-q-ko {
+  font-size: 10.5px;
+  margin-top: 3px; line-height: 1.3;
+}
+.ds-prompts-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 4px;
+}
+.ds-prompts { display: flex; flex-direction: column; gap: 6px; }
+.ds-prompt {
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+.ds-prompt-en {
+  font-family: var(--font-body-en);
+  font-size: 10.5px; line-height: 1.35;
+}
+.ds-prompt-ko {
+  font-size: 9.5px;
+  margin-top: 2px; line-height: 1.3;
+}
+
+/* ==========================================================
+   #11 TESTPREP
+   ========================================================== */
+.tp-question {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  margin-bottom: 7px;
+}
+.tp-tags {
+  display: flex; gap: 4px; margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+.tp-tag {
+  font-family: var(--font-body-en);
+  font-size: 8.5px; font-weight: 700;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid var(--amber-line);
+}
+.tp-q-en {
+  font-family: var(--font-body-en);
+  font-size: 11.5px; font-weight: 500; line-height: 1.4;
+  color: var(--text-primary);
+}
+.tp-q-ko {
+  font-size: 10.5px;
+  margin-top: 3px; line-height: 1.3;
+}
+.tp-rubric {
+  padding: 7px 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+.tp-rubric-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 3px;
+}
+.tp-rubric-en {
+  font-family: var(--font-body-en);
+  font-size: 10.5px; line-height: 1.4;
+}
+.tp-rubric-ko {
+  font-size: 9.5px;
+  margin-top: 3px; line-height: 1.3;
+}
+
+/* ==========================================================
+   #12 WRAP-UP
+   ========================================================== */
+.wu-body { display: flex; flex-direction: column; gap: 10px; }
+.wu-section-label {
+  font-family: var(--font-body-en);
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--green);
+}
+.wu-summary {
+  font-family: var(--font-body-en);
+  font-size: 11.5px; line-height: 1.4;
+  color: var(--text-primary);
+}
+.wu-summary-ko {
+  font-size: 10.5px;
+  margin-top: 3px; line-height: 1.3;
+}
+.wu-takeaways {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.wu-takeaways li {
+  font-size: 12px; line-height: 1.4;
+  padding-left: 18px; position: relative;
+  color: var(--text-primary);
+}
+.wu-takeaways li::before {
+  content: 'v';
+  position: absolute; left: 0; top: 0;
+  color: var(--green); font-weight: 700;
+  font-family: var(--font-body-en);
+}
+.wu-take-ko {
+  font-size: 10.5px;
+  margin-top: 3px; line-height: 1.3;
+}
+.wu-next {
+  padding: 8px 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+.wu-next-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--navy); margin-bottom: 3px;
+}
+.wu-next-text {
+  font-family: var(--font-body-en);
+  font-size: 11px; line-height: 1.4;
+  color: var(--text-primary);
+}
+.wu-next-ko { font-size: 10px; margin-top: 3px; line-height: 1.3; }
+
+/* ==========================================================
+   Schema panel (right side)
+   ========================================================== */
+.schema-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 16px 16px 18px;
+  position: sticky;
+  top: 16px;
+}
+.schema-panel-title {
+  font-family: var(--font-body-en);
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.schema-panel-card {
+  font-family: var(--font-headline-en);
+  font-size: 15px; font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+.schema-panel-card span {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 12px;
+  margin-left: 6px;
+}
+.schema-field-list {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.schema-field {
+  display: flex; align-items: flex-start;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+.schema-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.schema-dot.en { background: var(--navy); }
+.schema-dot.l1 { background: var(--magenta); }
+.schema-dot.i18n { background: var(--green); }
+.schema-field code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  background: transparent;
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+.schema-panel-hint {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  font-family: var(--font-body-ko);
+}
+
+/* ============================================================
+   v4.2 sample (tutor_guide_sample_topic_v42.html) — card body
+   양식 (CSS 클래스명 그대로). 카드 안 358×520 공간에 맞춰
+   sample 원본의 사이즈를 약 80~85% 로 다운스케일.
+   기존 visual 정의보다 뒤에 위치 → cascade 마지막 win.
+   ============================================================ */
+.lcard-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-bottom: 10px;
+  font-family: var(--font-body-en);
+  flex-shrink: 0;
+}
+
+/* Intro */
+.intro-goals { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 6px; }
+.intro-goals li {
+  font-size: 11.5px; line-height: 1.4;
+  padding-left: 16px; position: relative;
+  color: var(--text-primary);
+  font-family: var(--font-body-en);
+}
+.intro-goals li::before {
+  content: ''; position: absolute; left: 0; top: 7px;
+  width: 5px; height: 5px;
+  background: var(--green); border-radius: 50%;
+}
+.intro-tags {
+  display: flex; gap: 5px; flex-wrap: wrap;
+  margin-top: 10px;
+}
+.intro-tag {
+  font-family: var(--font-body-en);
+  font-size: 10px; font-weight: 600;
+  padding: 2px 8px; border-radius: var(--r-pill);
+  background: var(--navy-soft); color: var(--navy);
+  border: 1px solid var(--navy-line);
+}
+
+/* Word List (sample wl-*) */
+.wordlist { display: flex; flex-direction: column; }
+.wl-group-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--green);
+  margin: 8px 0 3px;
+}
+.wl-group-label:first-child { margin-top: 0; }
+.wl-row {
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: center; gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wl-row:last-child { border-bottom: none; }
+.wl-word {
+  font-family: var(--font-body-en);
+  font-size: 13px; font-weight: 600;
+  color: var(--green);
+  line-height: 1.3;
+}
+.wl-pos {
+  display: inline-block;
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 5px;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+.wl-ipa {
+  font-family: var(--font-ipa);
+  font-size: 10.5px; color: var(--ipa-color);
+  margin-top: 1px; line-height: 1.3;
+}
+.wl-collo {
+  font-family: var(--font-body-en);
+  font-size: 10px; color: var(--text-muted);
+  font-style: italic;
+  margin-top: 1px;
+}
+.wl-ko {
+  font-family: var(--font-body-ko);
+  font-size: 11.5px; color: var(--text-secondary);
+  letter-spacing: -0.02em;
+  text-align: right;
+  align-self: center; line-height: 1.3;
+}
+
+/* Key Expressions (sample ke-list ul) */
+.ke-group { margin-bottom: 9px; }
+.ke-group:last-child { margin-bottom: 0; }
+.ke-group-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 4px;
+  display: flex; align-items: center; gap: 5px;
+}
+.ke-group-label::before {
+  content: ''; width: 4px; height: 4px;
+  background: var(--green); border-radius: 50%;
+}
+.ke-list { list-style: none; display: flex; flex-direction: column; gap: 5px; padding: 0; margin: 0; }
+.ke-list li {
+  padding: 6px 9px;
+  background: var(--green-soft);
+  border: 1px solid var(--green-line);
+  border-radius: var(--r-sm);
+  list-style: none;
+}
+.ke-en {
+  font-family: var(--font-body-en);
+  font-size: 11.5px; font-weight: 500;
+  line-height: 1.35; color: var(--text-primary);
+}
+.ke-ko {
+  font-size: 10.5px; color: var(--text-secondary);
+  letter-spacing: -0.02em;
+  margin-top: 2px; line-height: 1.35;
+}
+
+/* Dialogue (sample dlg-*) */
+.dlg-scene {
+  font-size: 10.5px; color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 8px;
+  font-family: var(--font-body-en);
+  line-height: 1.4;
+}
+.dlg { display: flex; flex-direction: column; gap: 8px; }
+.dlg-line { display: flex; gap: 7px; align-items: flex-start; }
+.dlg-speaker {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--navy);
+  flex: 0 0 44px; padding-top: 2px;
+  text-transform: uppercase;
+}
+.dlg-line.b .dlg-speaker { color: var(--green); }
+.dlg-bubble { flex: 1; min-width: 0; }
+.dlg-en {
+  font-family: var(--font-body-en);
+  font-size: 11.5px; line-height: 1.4;
+  color: var(--text-primary);
+}
+.dlg-ko {
+  font-size: 10px; color: var(--text-muted);
+  margin-top: 2px; letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+/* Conv Builder (sample cb-chunkbox / cb-output) */
+.cb-instr {
+  font-size: 11.5px; color: var(--text-secondary);
+  margin-bottom: 9px; line-height: 1.4;
+  font-family: var(--font-body-en);
+}
+.cb-chunkbox {
+  background: var(--green-soft);
+  border: 1px solid var(--green-line);
+  border-radius: var(--r-sm);
+  padding: 9px 11px; margin-bottom: 10px;
+}
+.cb-chunklabel {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 5px;
+}
+.cb-chunklist { list-style: none; display: flex; flex-direction: column; gap: 4px; padding: 0; margin: 0; }
+.cb-chunklist li {
+  font-family: var(--font-body-en);
+  font-size: 11.5px; color: var(--text-primary); line-height: 1.45;
+  list-style: none;
+}
+.cb-blank {
+  display: inline-block; min-width: 40px;
+  border: none; border-bottom: 1px dashed var(--green);
+  color: var(--green); font-style: italic;
+  background: transparent;
+  padding: 0 4px;
+  font-weight: 500;
+}
+.cb-output {
+  margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.cb-outlabel {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 3px;
+}
+.cb-outtext {
+  font-family: var(--font-body-en);
+  font-size: 11.5px; color: var(--text-primary);
+  line-height: 1.45; font-style: italic;
+}
+.cb-outko {
+  font-size: 10.5px; color: var(--text-muted);
+  margin-top: 2px; line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+/* Role-play Guided (sample rp-scenario / rp-steps) */
+.rp-scenario {
+  background: var(--navy-soft);
+  border: 1px solid var(--navy-line);
+  border-radius: var(--r-sm);
+  padding: 8px 11px; margin-bottom: 9px;
+}
+.rp-scenlabel {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--navy); margin-bottom: 3px;
+}
+.rp-scentext { font-size: 11.5px; color: var(--text-primary); line-height: 1.4; font-family: var(--font-body-en); }
+.rp-roles { display: block; margin-bottom: 10px; }
+.rp-role {
+  display: block;
+  font-family: var(--font-body-en);
+  font-size: 11px; font-weight: 400;
+  letter-spacing: 0;
+  padding: 1px 0; margin-bottom: 1px;
+  border-radius: 0;
+  background: transparent; color: var(--text-primary);
+  border: none;
+}
+.rp-role.you {
+  background: transparent; color: var(--text-primary);
+  border: none;
+  font-weight: 600;
+}
+.rp-steps {
+  list-style: none; counter-reset: step;
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 0; margin: 0;
+}
+.rp-steps li {
+  counter-increment: step;
+  font-size: 11.5px; line-height: 1.45;
+  padding-left: 24px;
+  position: relative;
+  color: var(--text-primary);
+  font-family: var(--font-body-en);
+}
+.rp-steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 17px; height: 17px;
+  background: var(--green); color: #fff;
+  font-family: var(--font-body-en);
+  font-size: 10px; font-weight: 600;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.rp-stepname { color: var(--green); font-weight: 600; }
+
+/* Twist Talk (sample rpf-*) */
+.rpf-scenario {
+  background: var(--navy-soft);
+  border: 1px solid var(--navy-line);
+  border-radius: var(--r-sm);
+  padding: 8px 11px; margin-bottom: 8px;
+}
+.rpf-twist {
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-line);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--r-sm);
+  padding: 8px 11px; margin-bottom: 9px;
+}
+.rpf-twistlabel {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--amber); margin-bottom: 3px;
+  display: flex; align-items: center; gap: 4px;
+}
+.rpf-twisttext {
+  font-family: var(--font-body-en);
+  font-size: 11.5px; font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.4; font-style: italic;
+}
+.rpf-guideline {
+  font-size: 11px; color: var(--text-secondary);
+  line-height: 1.4; margin-bottom: 9px;
+  font-family: var(--font-body-en);
+}
+.rpf-hintbox {
+  margin-top: 6px; padding-top: 8px;
+  border-top: 1px dashed var(--border); opacity: 0.8;
+}
+.rpf-hintlabel {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-muted); margin-bottom: 4px;
+}
+.rpf-hints { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 0; margin: 0; }
+.rpf-hints li {
+  font-family: var(--font-body-en);
+  font-size: 10.5px; color: var(--text-secondary);
+  padding: 2px 7px; background: var(--surface-soft);
+  border-radius: var(--r-sm);
+  list-style: none;
+}
+
+/* Discussion (sample disc-*) */
+.disc-q {
+  font-family: var(--font-headline-en);
+  font-size: 15px; font-weight: 500;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  padding-left: 12px; position: relative;
+}
+.disc-q::before {
+  content: '\201C';
+  font-size: 28px;
+  font-family: var(--font-headline-en);
+  color: var(--green);
+  position: absolute;
+  left: -3px; top: -8px;
+  font-weight: 600;
+}
+.disc-qko {
+  font-size: 11.5px; color: var(--text-muted);
+  margin-bottom: 10px; padding-left: 12px;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+.disc-hintbox {
+  background: var(--green-soft);
+  border: 1px solid var(--green-line);
+  border-radius: var(--r-sm);
+  padding: 8px 11px; margin-bottom: 10px;
+}
+.disc-hintlabel {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 5px;
+}
+.disc-hintlist { list-style: none; display: flex; flex-direction: column; gap: 4px; padding: 0; margin: 0; }
+.disc-hintlist li {
+  font-family: var(--font-body-en);
+  font-size: 11px; color: var(--text-primary); line-height: 1.4;
+  list-style: none;
+}
+.disc-followup {
+  list-style: none;
+  margin-top: 6px;
+  padding: 0;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.disc-followup li {
+  font-size: 11px; color: var(--text-secondary);
+  line-height: 1.45;
+  padding-left: 14px; position: relative;
+  font-family: var(--font-body-en);
+}
+.disc-followup li::before {
+  content: '\2192';
+  position: absolute; left: 0; top: 0;
+  color: var(--green); font-weight: 600;
+}
+
+/* Self-check / Test Prep (sample tp-q / tp-rubric-list) */
+.tp-q {
+  font-size: 12.5px; line-height: 1.45;
+  color: var(--text-primary);
+  margin-bottom: 9px;
+  font-family: var(--font-body-en);
+}
+.tp-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+.tp-tag {
+  font-family: var(--font-body-en);
+  font-size: 10px; font-weight: 600;
+  padding: 2px 8px; border-radius: var(--r-pill);
+  background: var(--navy-soft); color: var(--navy);
+  border: 1px solid var(--navy-line);
+}
+.tp-rubric {
+  margin-top: 8px;
+  padding: 9px 11px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+.tp-rubric-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 4px;
+}
+.tp-rubric-list { list-style: none; display: flex; flex-direction: column; gap: 3px; padding: 0; margin: 0; }
+.tp-rubric-list li {
+  font-size: 11px; color: var(--text-secondary); line-height: 1.4;
+  padding-left: 12px; position: relative;
+  font-family: var(--font-body-en);
+  list-style: none;
+}
+.tp-rubric-list li::before {
+  content: '\B7'; position: absolute; left: 4px; top: -2px;
+  color: var(--navy); font-weight: 700; font-size: 14px;
+}
+
+/* Wrap-up (sample wu-*) */
+.wu-summary {
+  font-size: 12.5px; color: var(--text-primary);
+  line-height: 1.5; margin-bottom: 10px;
+  font-family: var(--font-body-en);
+}
+.wu-takeaways {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 7px;
+  margin: 0 0 10px 0;
+  padding: 0;
+}
+.wu-takeaways li {
+  font-size: 11.5px; color: var(--text-secondary);
+  line-height: 1.45;
+  padding-left: 18px; position: relative;
+  font-family: var(--font-body-en);
+  list-style: none;
+}
+.wu-takeaways li::before {
+  content: '\2713';
+  position: absolute; left: 0; top: 0;
+  color: var(--green); font-weight: 700;
+  font-family: var(--font-body-en);
+}
+.wu-next {
+  margin-top: auto;
+  padding: 8px 11px;
+  background: var(--navy-soft);
+  border: 1px solid var(--navy-line);
+  border-radius: var(--r-sm);
+}
+.wu-next-label {
+  font-family: var(--font-body-en);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--navy); margin-bottom: 3px;
+}
+.wu-next-text {
+  font-size: 11.5px; color: var(--text-primary);
+  line-height: 1.45;
+  font-family: var(--font-body-en);
+}
+
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1 class="page-title">v4.2 JSON Schema — 다국어 필드 분기 시각화</h1>
+  <div class="page-subtitle">카드 본문에 색상 하이라이트로 다국어 분기 표시 (B1 · A2 Review + B1 Preview · 12 cards)</div>
+</div>
+
+<div class="legend">
+  <div class="legend-title">다국어 필드 분기 (3-color)</div>
+  <div class="legend-row">
+    <span class="legend-chip en">*_en</span>
+    <div class="legend-desc"><b>학습 언어 (English only)</b> — 영어 학습 콘텐츠. 모든 학습자에게 동일하게 표시되는 영어 텍스트.</div>
+  </div>
+  <div class="legend-row">
+    <span class="legend-chip l1">*_l1_i18n</span>
+    <div class="legend-desc"><b>학습자 L1 (6 langs)</b> — en / ko / ja / zh-Hans / zh-Hant / es nested. 카드에는 ko 만 표시.</div>
+  </div>
+  <div class="legend-row">
+    <span class="legend-chip i18n">*_i18n</span>
+    <div class="legend-desc"><b>6 lang 통합</b> — en + 5 lang. 카드 제목 등 학습 언어와 모국어 모두 전환 가능한 필드.</div>
+  </div>
+</div>
+
+<div class="main-grid">
+
+  <div class="carousel-wrap">
+    <div class="dots-wrap" aria-label="카드 인덱스">
+      <button type="button" class="dot active" data-idx="0" aria-label="Go to card 1 of 12"></button>
+      <button type="button" class="dot" data-idx="1" aria-label="Go to card 2 of 12"></button>
+      <button type="button" class="dot" data-idx="2" aria-label="Go to card 3 of 12"></button>
+      <button type="button" class="dot" data-idx="3" aria-label="Go to card 4 of 12"></button>
+      <button type="button" class="dot" data-idx="4" aria-label="Go to card 5 of 12"></button>
+      <button type="button" class="dot" data-idx="5" aria-label="Go to card 6 of 12"></button>
+      <button type="button" class="dot" data-idx="6" aria-label="Go to card 7 of 12"></button>
+      <button type="button" class="dot" data-idx="7" aria-label="Go to card 8 of 12"></button>
+      <button type="button" class="dot" data-idx="8" aria-label="Go to card 9 of 12"></button>
+      <button type="button" class="dot" data-idx="9" aria-label="Go to card 10 of 12"></button>
+      <button type="button" class="dot" data-idx="10" aria-label="Go to card 11 of 12"></button>
+      <button type="button" class="dot" data-idx="11" aria-label="Go to card 12 of 12"></button>
+    </div>
+
+    <div class="stage">
+      <button class="nav-btn prev" type="button" aria-label="Previous card">&lsaquo;</button>
+      <div class="card-track" role="region" aria-roledescription="carousel" aria-label="Lingora 학습 카드" tabindex="0">
+
+        <!-- ============ #1 INTRO ============ -->
+        <article class="lcard navy-accent active" data-card-no="1" data-section-type="intro" aria-label="Card 1 of 12: B1 · Intro">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Intro</span>
+              <span class="lcard-num" aria-hidden="true">01 / 12</span>
+            </div>
+            <h3 class="lcard-title-en" lang="en"><span class="hl-i18n">A2 Review + B1 Preview</span></h3>
+            <p class="lcard-subtitle" lang="en"><span class="hl-i18n">Reunite with a mentor — talk about what you've done, achieved, and still want to do.</span></p>
+            <ul class="intro-goals">
+              <li lang="en"><span class="hl-i18n">Use 'I have already ___ed this year' to share 2-3 real achievements.</span></li>
+              <li lang="en"><span class="hl-i18n">Use 'Have you ever ___?' and 'I haven't ___ yet' for experience + plans.</span></li>
+              <li lang="en"><span class="hl-i18n">Talk about 1 year of experience + 1 unfinished plan in under 1 minute 30 seconds.</span></li>
+            </ul>
+            <div class="intro-tags">
+              <span class="intro-tag" lang="en"><span class="hl-i18n">OPIc IM-3 (Experience)</span></span>
+              <span class="intro-tag" lang="en"><span class="hl-i18n">TOEIC Q3 (Picture Desc)</span></span>
+              <span class="intro-tag" lang="en"><span class="hl-i18n">IELTS Part 1 (Recent Experience)</span></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- ============ #2 WORD LIST ============ -->
+        <article class="lcard green-accent" data-card-no="2" data-section-type="content" aria-label="Card 2 of 12: B1 · Word List">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Word List</span>
+              <span class="lcard-num" aria-hidden="true">02 / 12</span>
+            </div>
+            <div class="wordlist">
+              <div class="wl-group-label" lang="en"><span class="hl-i18n">Present-Perfect Time Markers</span></div>
+              <div class="wl-row">
+                <div>
+                  <span class="wl-word" lang="en"><span class="hl-en">already</span></span><span class="wl-pos" lang="en">adv</span>
+                  <div class="wl-ipa" lang="en">/ɔːlˈred.i/</div>
+                  <div class="wl-collo" lang="en"><span class="hl-en">already (collocation)</span></div>
+                </div>
+                <div class="wl-ko"><span class="hl-l1">이미</span></div>
+              </div>
+              <div class="wl-row">
+                <div>
+                  <span class="wl-word" lang="en"><span class="hl-en">yet</span></span><span class="wl-pos" lang="en">adv</span>
+                  <div class="wl-ipa" lang="en">/jet/</div>
+                  <div class="wl-collo" lang="en"><span class="hl-en">yet (collocation)</span></div>
+                </div>
+                <div class="wl-ko"><span class="hl-l1">아직</span></div>
+              </div>
+              <div class="wl-row">
+                <div>
+                  <span class="wl-word" lang="en"><span class="hl-en">just</span></span><span class="wl-pos" lang="en">adv</span>
+                  <div class="wl-ipa" lang="en">/dʒʌst/</div>
+                  <div class="wl-collo" lang="en"><span class="hl-en">just (collocation)</span></div>
+                </div>
+                <div class="wl-ko"><span class="hl-l1">방금</span></div>
+              </div>
+              <div class="wl-row">
+                <div>
+                  <span class="wl-word" lang="en"><span class="hl-en">ever</span></span><span class="wl-pos" lang="en">adv</span>
+                  <div class="wl-ipa" lang="en">/ˈev.ɚ/</div>
+                  <div class="wl-collo" lang="en"><span class="hl-en">ever (collocation)</span></div>
+                </div>
+                <div class="wl-ko"><span class="hl-l1">지금까지</span></div>
+              </div>
+              <div class="wl-row">
+                <div>
+                  <span class="wl-word" lang="en"><span class="hl-en">lately</span></span><span class="wl-pos" lang="en">adv</span>
+                  <div class="wl-ipa" lang="en">/ˈleɪt.li/</div>
+                  <div class="wl-collo" lang="en"><span class="hl-en">lately (collocation)</span></div>
+                </div>
+                <div class="wl-ko"><span class="hl-l1">최근에</span></div>
+              </div>
+              <div class="wl-group-label" lang="en"><span class="hl-i18n">Experience &amp; Achievement</span></div>
+              <div class="wl-row">
+                <div>
+                  <span class="wl-word" lang="en"><span class="hl-en">experience</span></span><span class="wl-pos" lang="en">noun</span>
+                  <div class="wl-ipa" lang="en">/ɪkˈspɪr.i.əns/</div>
+                  <div class="wl-collo" lang="en"><span class="hl-en">experience (collocation)</span></div>
+                </div>
+                <div class="wl-ko"><span class="hl-l1">경험</span></div>
+              </div>
+              <div class="wl-row">
+                <div>
+                  <span class="wl-word" lang="en"><span class="hl-en">achieve</span></span><span class="wl-pos" lang="en">verb</span>
+                  <div class="wl-ipa" lang="en">/əˈtʃiːv/</div>
+                  <div class="wl-collo" lang="en"><span class="hl-en">achieve (collocation)</span></div>
+                </div>
+                <div class="wl-ko"><span class="hl-l1">이루다, 달성하다</span></div>
+              </div>
+              <div class="wl-row">
+                <div>
+                  <span class="wl-word" lang="en"><span class="hl-en">challenge</span></span><span class="wl-pos" lang="en">noun</span>
+                  <div class="wl-ipa" lang="en">/ˈtʃæl.ɪndʒ/</div>
+                  <div class="wl-collo" lang="en"><span class="hl-en">challenge (collocation)</span></div>
+                </div>
+                <div class="wl-ko"><span class="hl-l1">도전, 과제</span></div>
+              </div>
+              <div class="wl-row">
+                <div>
+                  <span class="wl-word" lang="en"><span class="hl-en">progress</span></span><span class="wl-pos" lang="en">noun</span>
+                  <div class="wl-ipa" lang="en">/ˈprɑː.ɡres/</div>
+                  <div class="wl-collo" lang="en"><span class="hl-en">progress (collocation)</span></div>
+                </div>
+                <div class="wl-ko"><span class="hl-l1">진척, 발전</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ============ #3 KEY EXPRESSION (Chunks) ============ -->
+        <article class="lcard green-accent" data-card-no="3" data-section-type="content" aria-label="Card 3 of 12: B1 · Chunks">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Chunks</span>
+              <span class="lcard-num" aria-hidden="true">03 / 12</span>
+            </div>
+            <div class="ke-group">
+              <div class="ke-group-label" lang="en"><span class="hl-i18n">Completed This Year</span></div>
+              <ul class="ke-list">
+                <li>
+                  <div class="ke-en" lang="en"><span class="hl-en">I have already ___ed this year.</span></div>
+                  <div class="ke-ko"><span class="hl-l1">저는 올해 이미 ___했어요.</span></div>
+                </li>
+              </ul>
+            </div>
+            <div class="ke-group">
+              <div class="ke-group-label" lang="en"><span class="hl-i18n">Experience Question</span></div>
+              <ul class="ke-list">
+                <li>
+                  <div class="ke-en" lang="en"><span class="hl-en">Have you ever worked at ___?</span></div>
+                  <div class="ke-ko"><span class="hl-l1">___에서 ___해본 적 있어요?</span></div>
+                </li>
+              </ul>
+            </div>
+            <div class="ke-group">
+              <div class="ke-group-label" lang="en"><span class="hl-i18n">Unfinished Plan</span></div>
+              <ul class="ke-list">
+                <li>
+                  <div class="ke-en" lang="en"><span class="hl-en">I haven't ___ed yet, but I'm planning to.</span></div>
+                  <div class="ke-ko"><span class="hl-l1">아직 ___하지 않았지만 계획 중이에요.</span></div>
+                </li>
+              </ul>
+            </div>
+            <div class="ke-group">
+              <div class="ke-group-label" lang="en"><span class="hl-i18n">Recent Reflection</span></div>
+              <ul class="ke-list">
+                <li>
+                  <div class="ke-en" lang="en"><span class="hl-en">Lately, I've been thinking about ___.</span></div>
+                  <div class="ke-ko"><span class="hl-l1">최근에 ___에 대해 생각하고 있어요.</span></div>
+                </li>
+              </ul>
+            </div>
+            <div class="ke-group">
+              <div class="ke-group-label" lang="en"><span class="hl-i18n">Evaluative Perfect</span></div>
+              <ul class="ke-list">
+                <li>
+                  <div class="ke-en" lang="en"><span class="hl-en">It has been a real challenge for me.</span></div>
+                  <div class="ke-ko"><span class="hl-l1">그건 저에게 진짜 도전이었어요.</span></div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- ============ #4 MODEL DIALOGUE (1) ============ -->
+        <article class="lcard navy-accent" data-card-no="4" data-section-type="content" aria-label="Card 4 of 12: B1 · Dialogue">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Dialogue</span>
+              <span class="lcard-num" aria-hidden="true">04 / 12</span>
+            </div>
+            <div class="dlg-scene" lang="en"><span class="hl-en">Scene · You meet your old mentor at a coffee shop after a full year apart. She wants the highlights.</span></div>
+            <div class="dlg">
+              <div class="dlg-line b">
+                <div class="dlg-speaker" lang="en">MENTOR</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">It's been almost a year! How have you been? What have you been up to?</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">거의 1년 만이네! 어떻게 지냈어? 뭐 하고 있었어?</span></div>
+                </div>
+              </div>
+              <div class="dlg-line a">
+                <div class="dlg-speaker" lang="en">YOU</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">It's been a real challenge for me, but I have already started a new project this year.</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">정말 도전이었지만, 올해 새로운 프로젝트를 이미 시작했어요.</span></div>
+                </div>
+              </div>
+              <div class="dlg-line b">
+                <div class="dlg-speaker" lang="en">MENTOR</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">That's huge progress. Have you ever worked on something this big before?</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">엄청난 발전이네. 이렇게 큰 일 해본 적 있어?</span></div>
+                </div>
+              </div>
+              <div class="dlg-line a">
+                <div class="dlg-speaker" lang="en">YOU</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">Honestly, no. Lately, I've been thinking about how much I've grown.</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">솔직히 없어요. 최근에 제가 얼마나 성장했는지 생각하고 있어요.</span></div>
+                </div>
+              </div>
+              <div class="dlg-line b">
+                <div class="dlg-speaker" lang="en">MENTOR</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">And what haven't you done yet?</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">아직 못 한 건 뭐야?</span></div>
+                </div>
+              </div>
+              <div class="dlg-line a">
+                <div class="dlg-speaker" lang="en">YOU</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">I haven't presented to senior leaders yet, but I'm planning to next quarter.</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">아직 임원진 앞에서 발표는 못 했어요, 다음 분기에 할 계획이에요.</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ============ #5 MODEL DIALOGUE (2) ============ -->
+        <article class="lcard navy-accent" data-card-no="5" data-section-type="content" aria-label="Card 5 of 12: B1 · Dialogue">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Dialogue</span>
+              <span class="lcard-num" aria-hidden="true">05 / 12</span>
+            </div>
+            <div class="dlg-scene" lang="en"><span class="hl-en">Scene · The mentor digs deeper — what's an achievement you're really proud of?</span></div>
+            <div class="dlg">
+              <div class="dlg-line b">
+                <div class="dlg-speaker" lang="en">MENTOR</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">Tell me one thing you've truly achieved this year.</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">올해 정말 이룬 것 하나 말해줘.</span></div>
+                </div>
+              </div>
+              <div class="dlg-line a">
+                <div class="dlg-speaker" lang="en">YOU</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">I've just finished my first big report, and my supervisor approved it.</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">방금 첫 큰 보고서를 마쳤고, 상사가 승인해줬어요.</span></div>
+                </div>
+              </div>
+              <div class="dlg-line b">
+                <div class="dlg-speaker" lang="en">MENTOR</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">Wow, that's great. Have you ever felt this confident at work?</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">와, 멋지다. 직장에서 이렇게 자신감 느낀 적 있어?</span></div>
+                </div>
+              </div>
+              <div class="dlg-line a">
+                <div class="dlg-speaker" lang="en">YOU</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">Not really. It has been a real challenge, but I've enjoyed it.</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">별로요. 진짜 도전이었지만 즐거웠어요.</span></div>
+                </div>
+              </div>
+              <div class="dlg-line b">
+                <div class="dlg-speaker" lang="en">MENTOR</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">What's the next challenge you're chasing?</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">다음 도전은 뭐야?</span></div>
+                </div>
+              </div>
+              <div class="dlg-line a">
+                <div class="dlg-speaker" lang="en">YOU</div>
+                <div class="dlg-bubble">
+                  <div class="dlg-en" lang="en"><span class="hl-en">I haven't applied for the team lead role yet, but I'm seriously thinking about it.</span></div>
+                  <div class="dlg-ko"><span class="hl-l1">팀 리드 자리에 아직 지원은 안 했지만, 진지하게 생각 중이에요.</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ============ #6 CONV BUILDER ============ -->
+        <article class="lcard green-accent" data-card-no="6" data-section-type="content" aria-label="Card 6 of 12: B1 · Builder">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Builder</span>
+              <span class="lcard-num" aria-hidden="true">06 / 12</span>
+            </div>
+            <p class="cb-instr" lang="en"><span class="hl-en">Pick ONE chunk and fill in with REAL achievements from your past year — not a textbook example.</span></p>
+            <div class="cb-chunkbox">
+              <div class="cb-chunklabel"><span class="hl-i18n">Chunks · 핵심 표현</span></div>
+              <ul class="cb-chunklist" lang="en">
+                <li><span class="hl-en">I have already <span class="cb-blank">_____</span>ed this year.</span></li>
+                <li><span class="hl-en">Have you ever worked at <span class="cb-blank">_____</span>?</span></li>
+                <li><span class="hl-en">I haven't <span class="cb-blank">_____</span>ed yet, but I'm planning to.</span></li>
+                <li><span class="hl-en">Lately, I've been thinking about <span class="cb-blank">_____</span>.</span></li>
+              </ul>
+            </div>
+            <div class="cb-output">
+              <div class="cb-outlabel"><span class="hl-i18n">Sample · 예시 발화</span></div>
+              <div class="cb-outtext" lang="en"><span class="hl-en">"I have already finished my graduate certificate this year. Lately, I've been thinking about a career change. I haven't applied for new roles yet, but I'm planning to. It has been a real challenge for me."</span></div>
+              <div class="cb-outko"><span class="hl-l1">저는 올해 이미 대학원 수료증을 마쳤어요. 최근에 커리어 전환을 생각하고 있어요. 아직 새 자리에 지원하지 않았지만 할 계획이에요. 저에게 진짜 도전이었어요.</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ============ #7 ROLEPLAY GUIDED ============ -->
+        <article class="lcard green-accent" data-card-no="7" data-section-type="content" aria-label="Card 7 of 12: B1 · Role-play">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Role-play</span>
+              <span class="lcard-num" aria-hidden="true">07 / 12</span>
+            </div>
+            <div class="rp-scenario">
+              <div class="rp-scenlabel"><span class="hl-i18n">Scenario</span></div>
+              <div class="rp-scentext" lang="en"><span class="hl-en">Your mentor (Tutor) is meeting you after a year. Share 2-3 achievements + 1 unfinished plan. Mentor challenges with follow-ups.</span></div>
+            </div>
+            <div class="rp-roles">
+              <span class="rp-role you" lang="en"><span class="hl-en">You · Korean Worker After 1 Year</span></span>
+              <span class="rp-role" lang="en"><span class="hl-en">Tutor · Old Mentor</span></span>
+            </div>
+            <ol class="rp-steps">
+              <li lang="en"><span class="rp-stepname"><span class="hl-en">Open with Recent.</span></span> <span class="hl-en">Say 'I have already ___ed this year.' with one real achievement.</span></li>
+              <li lang="en"><span class="rp-stepname"><span class="hl-en">Add Lately.</span></span> <span class="hl-en">Add 'Lately, I've been thinking about ___.'</span></li>
+              <li lang="en"><span class="rp-stepname"><span class="hl-en">Name a Challenge.</span></span> <span class="hl-en">Say 'It has been a real challenge for me.'</span></li>
+              <li lang="en"><span class="rp-stepname"><span class="hl-en">End with Yet.</span></span> <span class="hl-en">Close with 'I haven't ___ed yet, but I'm planning to.'</span></li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- ============ #8 ROLEPLAY FREE (Twist Talk) ============ -->
+        <article class="lcard navy-accent" data-card-no="8" data-section-type="content" aria-label="Card 8 of 12: B1 · Twist Talk">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Twist Talk</span>
+              <span class="lcard-num" aria-hidden="true">08 / 12</span>
+            </div>
+            <div class="rpf-scenario">
+              <div class="rp-scenlabel"><span class="hl-i18n">Continued Scenario</span></div>
+              <div class="rp-scentext" lang="en"><span class="hl-en">Mentor suddenly asks if you've gone for the next-level role yet.</span></div>
+            </div>
+            <div class="rpf-twist">
+              <div class="rpf-twistlabel"><span class="hl-i18n">⚡ Twist</span></div>
+              <div class="rpf-twisttext" lang="en"><span class="hl-en">"OK, real question — have you ever gone for a promotion this year? Why or why not?"</span></div>
+            </div>
+            <p class="rpf-guideline" lang="en"><span class="hl-en">Answer in 20-30 seconds with at least 1 present-perfect chunk + 1 reason.</span></p>
+            <div class="rpf-hintbox">
+              <div class="rpf-hintlabel"><span class="hl-i18n">Optional · 막힐 때만</span></div>
+              <ul class="rpf-hints">
+                <li lang="en"><span class="hl-en">I haven't gone for it yet — I'm still building experience.</span></li>
+                <li lang="en"><span class="hl-en">I've just applied last month, actually.</span></li>
+                <li lang="en"><span class="hl-en">It has been a real challenge to decide.</span></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- ============ #9 DISCUSSION (1) ============ -->
+        <article class="lcard green-accent" data-card-no="9" data-section-type="content" aria-label="Card 9 of 12: B1 · Discussion">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Discussion</span>
+              <span class="lcard-num" aria-hidden="true">09 / 12</span>
+            </div>
+            <p class="disc-q" lang="en"><span class="hl-en">What's one thing you've achieved this year that you're proud of, and one thing you haven't done yet?</span></p>
+            <p class="disc-qko"><span class="hl-l1">올해 이룬 것 중 자랑스러운 것 하나, 아직 못 한 것 하나?</span></p>
+            <div class="disc-hintbox">
+              <div class="disc-hintlabel"><span class="hl-i18n">Hedging · 완곡 표현</span></div>
+              <ul class="disc-hintlist">
+                <li lang="en"><span class="hl-en">I've already achieved ___, which felt ___</span></li>
+                <li lang="en"><span class="hl-en">Lately, I've been thinking I should ___</span></li>
+                <li lang="en"><span class="hl-en">I haven't ___ed yet, mainly because ___</span></li>
+              </ul>
+            </div>
+            <ul class="disc-followup">
+              <li lang="en"><span class="hl-en">What made it a challenge?</span></li>
+              <li lang="en"><span class="hl-en">What's stopping the unfinished one?</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- ============ #10 DISCUSSION (2) ============ -->
+        <article class="lcard green-accent" data-card-no="10" data-section-type="content" aria-label="Card 10 of 12: B1 · Discussion">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Discussion</span>
+              <span class="lcard-num" aria-hidden="true">10 / 12</span>
+            </div>
+            <p class="disc-q" lang="en"><span class="hl-en">In Korea, there's strong pressure to achieve quickly — college entrance, job hunting, promotion. In other cultures, people seem to move at a different pace. What pressures or patterns have you noticed, and what conditions create them?</span></p>
+            <p class="disc-qko"><span class="hl-l1">한국에는 빨리 이뤄야 한다는 압박이 있어요 — 입시·취업·승진. 다른 문화는 다른 속도로 움직이는 것 같아요. 어떤 압박·패턴이 보였고, 어떤 조건이 그것을 만드나요?</span></p>
+            <div class="disc-hintbox">
+              <div class="disc-hintlabel"><span class="hl-i18n">Hedging · 완곡 표현</span></div>
+              <ul class="disc-hintlist">
+                <li lang="en"><span class="hl-en">In Korea, it's expected to ___ by a certain age, which creates ___</span></li>
+                <li lang="en"><span class="hl-en">In other countries I've seen, people tend to ___</span></li>
+                <li lang="en"><span class="hl-en">The structural pressure comes from ___</span></li>
+              </ul>
+            </div>
+            <ul class="disc-followup">
+              <li lang="en"><span class="hl-en">What conditions could change this — work hours, retirement, education?</span></li>
+              <li lang="en"><span class="hl-en">Is anything already shifting in the younger generation?</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- ============ #11 TESTPREP (Self-check) ============ -->
+        <article class="lcard navy-accent" data-card-no="11" data-section-type="content" aria-label="Card 11 of 12: B1 · Self-check">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Self-check</span>
+              <span class="lcard-num" aria-hidden="true">11 / 12</span>
+            </div>
+            <p class="tp-q" lang="en"><span class="hl-en">In 60-75 seconds: 2-3 real achievements (have/has + p.p.) + 1 unfinished plan (haven't yet) + name the year's biggest challenge.</span></p>
+            <div class="tp-tags">
+              <span class="tp-tag" lang="en"><span class="hl-en">OPIc IM-3 (Experience)</span></span>
+              <span class="tp-tag" lang="en"><span class="hl-en">TOEIC Q3 (Picture Desc)</span></span>
+              <span class="tp-tag" lang="en"><span class="hl-en">IELTS Part 1 (Recent Experience)</span></span>
+            </div>
+            <div class="tp-rubric">
+              <div class="tp-rubric-label"><span class="hl-i18n">Self-check · 평가 기준</span></div>
+              <ul class="tp-rubric-list">
+                <li lang="en"><span class="hl-en">Covered all 4 elements: 2-3 achievements + 1 unfinished + 1 challenge</span></li>
+                <li lang="en"><span class="hl-en">Used present-perfect (have/has + p.p.) at least 3 times across the answer</span></li>
+                <li lang="en"><span class="hl-en">Included one bridge anchor word (already / yet / just / ever / lately / experience)</span></li>
+                <li lang="en"><span class="hl-en">Stayed within 60-75 seconds — clear and concise</span></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- ============ #12 WRAP-UP ============ -->
+        <article class="lcard navy-accent" data-card-no="12" data-section-type="wrap_up" aria-label="Card 12 of 12: B1 · Wrap-up">
+          <div class="lcard-student">
+            <div class="lcard-meta">
+              <span class="lcard-pill">B1 · Wrap-up</span>
+              <span class="lcard-num" aria-hidden="true">12 / 12</span>
+            </div>
+            <h3 class="lcard-title-en" lang="en"><span class="hl-i18n">Wrap-Up: A2 Review + B1 Preview</span></h3>
+            <p class="wu-summary" lang="en"><span class="hl-en">A2's 'I did this yesterday' now stretches to 'I have already done this, and I haven't done that yet.' Bridge chunks unlocked.</span></p>
+            <ul class="wu-takeaways">
+              <li lang="en"><span class="hl-en">'I have already ___ed this year' — completed achievement in the current period</span></li>
+              <li lang="en"><span class="hl-en">'I haven't ___ed yet, but I'm planning to' — unfinished + future link</span></li>
+              <li lang="en"><span class="hl-en">'It has been a real challenge for me' — evaluative present perfect</span></li>
+            </ul>
+            <div class="wu-next">
+              <div class="wu-next-label"><span class="hl-i18n">Next session</span></div>
+              <div class="wu-next-text" lang="en"><span class="hl-en">Next session: s02 — your first day at work (just-started chunks + colleagues + departments).</span></div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+      <button class="nav-btn next" type="button" aria-label="Next card">&rsaquo;</button>
+    </div>
+  </div>
+
+  <!-- ============ Schema panel (right side) ============ -->
+  <aside class="schema-panel" aria-label="Schema fields">
+    <div class="schema-panel-title">JSON Fields</div>
+    <div class="schema-panel-card" id="schemaCardName">Intro <span>#01</span></div>
+    <ul class="schema-field-list" id="schemaFieldList">
+      <!-- populated by JS -->
+    </ul>
+    <div class="schema-panel-hint">
+      카드 본문의 색상 하이라이트는 JSON 필드의 다국어 분기를 나타냅니다. 캐러셀을 넘기면 해당 카드에 사용된 필드 목록이 표시됩니다.
+    </div>
+  </aside>
+
+</div>
+
+<script>
+// ---- Schema field map (per card) — v4.2 schema ----
+const schemaMap = {
+  1: { name: 'Intro', fields: [
+    { type: 'i18n', code: 'topic_i18n {en, ko, ja, zh-Hans, zh-Hant, es}' },
+    { type: 'en',   code: 'subtitle_en' },
+    { type: 'i18n', code: 'goals[].i18n {6 lang}' },
+    { type: 'en',   code: 'goals[].en' },
+    { type: 'en',   code: 'tags[]' }
+  ]},
+  2: { name: 'Word List', fields: [
+    { type: 'i18n', code: 'groups[].group_label_i18n {6 lang}' },
+    { type: 'en',   code: 'groups[].group_label_en' },
+    { type: 'en',   code: 'groups[].items[].word' },
+    { type: 'en',   code: 'groups[].items[].ipa' },
+    { type: 'en',   code: 'groups[].items[].pos' },
+    { type: 'l1',   code: 'groups[].items[].l1_meaning_i18n {6 lang}' },
+    { type: 'en',   code: 'groups[].items[].collocation' }
+  ]},
+  3: { name: 'Key Expressions (Chunks)', fields: [
+    { type: 'i18n', code: 'groups[].function_label_i18n {6 lang}' },
+    { type: 'en',   code: 'groups[].function_label_en' },
+    { type: 'en',   code: 'groups[].chunks[].chunk_en' },
+    { type: 'l1',   code: 'groups[].chunks[].chunk_i18n {6 lang}' },
+    { type: 'en',   code: 'groups[].chunks[].register' }
+  ]},
+  4: { name: 'Model Dialogue', fields: [
+    { type: 'en',   code: 'scene_en' },
+    { type: 'l1',   code: 'scene_i18n {6 lang}' },
+    { type: 'en',   code: 'speaker_a' },
+    { type: 'en',   code: 'speaker_b' },
+    { type: 'en',   code: 'lines[].speaker' },
+    { type: 'en',   code: 'lines[].en' },
+    { type: 'l1',   code: 'lines[].i18n {6 lang}' }
+  ]},
+  5: { name: 'Model Dialogue', fields: [
+    { type: 'en',   code: 'scene_en' },
+    { type: 'l1',   code: 'scene_i18n {6 lang}' },
+    { type: 'en',   code: 'speaker_a' },
+    { type: 'en',   code: 'speaker_b' },
+    { type: 'en',   code: 'lines[].speaker' },
+    { type: 'en',   code: 'lines[].en' },
+    { type: 'l1',   code: 'lines[].i18n {6 lang}' }
+  ]},
+  6: { name: 'Conv Builder', fields: [
+    { type: 'i18n', code: 'chunk_label_i18n {6 lang}' },
+    { type: 'en',   code: 'prompts[].en' },
+    { type: 'en',   code: 'prompts[].slots[]' },
+    { type: 'en',   code: 'sample_output_en' },
+    { type: 'l1',   code: 'sample_output_i18n {6 lang}' }
+  ]},
+  7: { name: 'Role-play (Guided)', fields: [
+    { type: 'i18n', code: 'scenario_label_i18n {6 lang}' },
+    { type: 'en',   code: 'scenario_en' },
+    { type: 'l1',   code: 'scenario_i18n {6 lang}' },
+    { type: 'en',   code: 'your_role_en' },
+    { type: 'l1',   code: 'your_role_i18n {6 lang}' },
+    { type: 'en',   code: 'partner_role_en' },
+    { type: 'l1',   code: 'partner_role_i18n {6 lang}' },
+    { type: 'en',   code: 'objectives[].en' },
+    { type: 'l1',   code: 'objectives[].i18n {6 lang}' }
+  ]},
+  8: { name: 'Twist Talk (Free)', fields: [
+    { type: 'i18n', code: 'twist_label_i18n {6 lang}' },
+    { type: 'en',   code: 'scenario_en' },
+    { type: 'l1',   code: 'scenario_i18n {6 lang}' },
+    { type: 'en',   code: 'twist_en' },
+    { type: 'l1',   code: 'twist_i18n {6 lang}' },
+    { type: 'en',   code: 'guideline_en' },
+    { type: 'en',   code: 'hint_phrases[]' }
+  ]},
+  9: { name: 'Discussion', fields: [
+    { type: 'i18n', code: 'hint_label_i18n {6 lang}' },
+    { type: 'en',   code: 'question_en' },
+    { type: 'l1',   code: 'question_i18n {6 lang}' },
+    { type: 'en',   code: 'hints[].en' },
+    { type: 'en',   code: 'followup[].en' }
+  ]},
+  10: { name: 'Discussion', fields: [
+    { type: 'i18n', code: 'hint_label_i18n {6 lang}' },
+    { type: 'en',   code: 'question_en' },
+    { type: 'l1',   code: 'question_i18n {6 lang}' },
+    { type: 'en',   code: 'hints[].en' },
+    { type: 'en',   code: 'followup[].en' }
+  ]},
+  11: { name: 'Self-check (Test Prep)', fields: [
+    { type: 'i18n', code: 'rubric_label_i18n {6 lang}' },
+    { type: 'en',   code: 'question_en' },
+    { type: 'l1',   code: 'question_i18n {6 lang}' },
+    { type: 'en',   code: 'exam_tags[]' },
+    { type: 'en',   code: 'rubric[].en' }
+  ]},
+  12: { name: 'Wrap-up', fields: [
+    { type: 'i18n', code: 'title_i18n {6 lang}' },
+    { type: 'en',   code: 'summary_en' },
+    { type: 'l1',   code: 'summary_i18n {6 lang}' },
+    { type: 'en',   code: 'takeaways[].en' },
+    { type: 'l1',   code: 'takeaways[].i18n {6 lang}' },
+    { type: 'i18n', code: 'next_label_i18n {6 lang}' },
+    { type: 'en',   code: 'next_en' },
+    { type: 'l1',   code: 'next_i18n {6 lang}' }
+  ]}
+};
+
+function renderSchemaPanel(cardNo) {
+  const data = schemaMap[cardNo];
+  if (!data) return;
+  const nameEl = document.getElementById('schemaCardName');
+  const listEl = document.getElementById('schemaFieldList');
+  if (nameEl) {
+    const num = String(cardNo).padStart(2, '0');
+    nameEl.innerHTML = data.name + ' <span>#' + num + '</span>';
+  }
+  if (listEl) {
+    listEl.innerHTML = data.fields.map(f =>
+      '<li class="schema-field"><span class="schema-dot ' + f.type + '"></span><code>' + f.code + '</code></li>'
+    ).join('');
+  }
+}
+
+(function(){
+  const track = document.querySelector('.card-track');
+  const cards = Array.from(document.querySelectorAll('.lcard'));
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  const prevBtn = document.querySelector('.nav-btn.prev');
+  const nextBtn = document.querySelector('.nav-btn.next');
+  if (!track || cards.length === 0) return;
+
+  let activeIdx = 0;
+  let intentDest = null;
+
+  function setActive(idx) {
+    activeIdx = idx;
+    cards.forEach((c, i) => c.classList.toggle('active', i === idx));
+    dots.forEach((d, i) => {
+      d.classList.toggle('active', i === idx);
+      if (i === idx) d.setAttribute('aria-current', 'step');
+      else d.removeAttribute('aria-current');
+    });
+    if (prevBtn) prevBtn.disabled = (idx === 0);
+    if (nextBtn) nextBtn.disabled = (idx === cards.length - 1);
+    renderSchemaPanel(idx + 1);
+  }
+
+  function goToCard(idx) {
+    const clamped = Math.max(0, Math.min(cards.length - 1, idx));
+    intentDest = clamped;
+    cards[clamped].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    setActive(clamped);
+    setTimeout(() => { intentDest = null; }, 600);
+  }
+
+  const io = new IntersectionObserver((entries) => {
+    if (intentDest !== null) return;
+    let best = null;
+    for (const e of entries) {
+      if (!best || e.intersectionRatio > best.intersectionRatio) best = e;
+    }
+    if (best && best.intersectionRatio >= 0.5) {
+      const idx = cards.indexOf(best.target);
+      if (idx >= 0 && idx !== activeIdx) setActive(idx);
+    }
+  }, { root: track, threshold: [0.5, 0.6, 0.75, 1.0] });
+  cards.forEach(c => io.observe(c));
+
+  window.addEventListener('load', () => {
+    track.scrollLeft = 0;
+    setActive(0);
+  });
+  setActive(0);
+
+  if (prevBtn) prevBtn.addEventListener('click', () => goToCard(activeIdx - 1));
+  if (nextBtn) nextBtn.addEventListener('click', () => goToCard(activeIdx + 1));
+  dots.forEach((d) => {
+    d.addEventListener('click', () => {
+      const i = parseInt(d.dataset.idx, 10);
+      if (!isNaN(i)) goToCard(i);
+    });
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const a = document.activeElement;
+    if (!a) return;
+    const tag = a.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || a.isContentEditable) return;
+    e.preventDefault();
+    const dir = e.key === 'ArrowRight' ? 1 : -1;
+    goToCard(activeIdx + dir);
+  });
+
+  // Wheel (vertical -> horizontal)
+  let wheelLock = false;
+  track.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    if (wheelLock) return;
+    wheelLock = true;
+    setTimeout(() => { wheelLock = false; }, 320);
+    goToCard(activeIdx + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: false });
+})();
+
+/* ============================================================
+   v4.2 final UX — 커스텀 스크롤바
+   ============================================================ */
+(function() {
+  function setupScrollbar(card) {
+    var body = card.querySelector('.lcard-body, .lcard-student');
+    if (!body) return;
+    var existing = card.querySelector('.v42-scrollbar');
+    if (existing) existing.remove();
+    if (body.scrollHeight <= body.clientHeight + 2) {
+      card.classList.remove('has-scroll');
+      return;
+    }
+    card.classList.add('has-scroll');
+    var sb = document.createElement('div');
+    sb.className = 'v42-scrollbar';
+    var thumb = document.createElement('div');
+    thumb.className = 'v42-scrollbar-thumb';
+    sb.appendChild(thumb);
+    card.appendChild(sb);
+    function updateThumb() {
+      var trackH = sb.clientHeight;
+      var thumbH = Math.max(30, trackH * body.clientHeight / body.scrollHeight);
+      var ratio = body.scrollTop / (body.scrollHeight - body.clientHeight);
+      var thumbTop = (trackH - thumbH) * ratio;
+      thumb.style.height = thumbH + 'px';
+      thumb.style.top = thumbTop + 'px';
+    }
+    updateThumb();
+    body.addEventListener('scroll', updateThumb);
+    var isDragging = false, startY = 0, startScrollTop = 0;
+    thumb.addEventListener('mousedown', function(e) {
+      isDragging = true;
+      startY = e.clientY;
+      startScrollTop = body.scrollTop;
+      e.preventDefault();
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!isDragging) return;
+      var trackH = sb.clientHeight;
+      var scrollRange = body.scrollHeight - body.clientHeight;
+      var delta = (e.clientY - startY) * scrollRange / (trackH - thumb.clientHeight);
+      body.scrollTop = startScrollTop + delta;
+    });
+    document.addEventListener('mouseup', function() { isDragging = false; });
+    sb.addEventListener('click', function(e) {
+      if (e.target === thumb) return;
+      var rect = sb.getBoundingClientRect();
+      var ratio = (e.clientY - rect.top) / rect.height;
+      body.scrollTop = ratio * (body.scrollHeight - body.clientHeight);
+    });
+  }
+  function markScrollable() {
+    document.querySelectorAll('.lcard').forEach(setupScrollbar);
+  }
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', markScrollable);
+  } else {
+    markScrollable();
+  }
+  window.addEventListener('load', markScrollable);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(markScrollable);
+  }
+  var resizeTimer;
+  window.addEventListener('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(markScrollable, 200);
+  });
+})();
+</script>
+
+</body>
+</html>
